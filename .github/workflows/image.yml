@@ -1,0 +1,103 @@
+name: Image
+# Builds, tests and publishes ghcr.io/commandoperator/cmdop. Every day it looks whether a newer stable client is out,
+# and does nothing when its image is there already. A pull request builds and tests, and publishes nothing.
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['reference/machine/Dockerfile', '.github/workflows/image.yml']
+  pull_request:
+    paths: ['reference/machine/Dockerfile', '.github/workflows/image.yml']
+permissions:
+  contents: read
+concurrency:
+  group: image-${{ github.ref }}
+env:
+  IMAGE: ghcr.io/commandoperator/cmdop
+
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: read
+    outputs:
+      version: ${{ steps.look.outputs.version }}
+      build: ${{ steps.look.outputs.build }}
+    steps:
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(curl -fsSL https://install.cmdop.ai/releases/stable.json | jq -er '.signed.version')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          build=true
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+            if docker manifest inspect "$IMAGE:$version" > /dev/null 2>&1; then build=false; fi
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "stable $version, build: $build" >> "$GITHUB_STEP_SUMMARY"
+
+  image:
+    needs: look
+    if: needs.look.outputs.build == 'true'
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      VERSION: ${{ needs.look.outputs.version }}
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Build
+        run: |
+          docker build --pull -t cmdop:test \
+            --label "org.opencontainers.image.version=$VERSION" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" reference/machine
+      - name: Test
+        run: sh reference/tests/image.sh cmdop:test "$VERSION" "$ARCH"
+      - name: Push this architecture
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag cmdop:test "$IMAGE:$VERSION-$ARCH"
+          docker push "$IMAGE:$VERSION-$ARCH"
+
+  publish:
+    needs: [look, image]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    env:
+      VERSION: ${{ needs.look.outputs.version }}
+    steps:
+      - name: One name for both architectures
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx imagetools create -t "$IMAGE:$VERSION" -t "$IMAGE:latest" "$IMAGE:$VERSION-amd64" "$IMAGE:$VERSION-arm64"
+          for arch in amd64 arm64; do
+            docker buildx imagetools inspect "$IMAGE:latest" --raw |
+              jq -e --arg a "$arch" 'any(.manifests[]; .platform.architecture == $a)' > /dev/null
+          done
+          docker run --rm --pull always "$IMAGE:latest" --version | grep -F "cmdop $VERSION "

@@ -1,10 +1,23 @@
 # CMDOP for Docker
 
-Ask your agent for the latest build report from a container. The reference
-application includes the CMDOP machine client, a Python SDK caller and a local
-MCP server with a sample build report.
+A container as one more computer in your [CMDOP](https://cmdop.ai) account. Your AI agents and your code run commands and
+move files in it, under the access you give them. It connects out, so it needs no open port.
 
-## Connect the reference application
+```sh
+# Sign in once: your email and the code from the letter
+docker run --rm -it -v cmdop-home:/home/cmdop ghcr.io/commandoperator/cmdop setup --name my-container
+
+# Start it
+docker run -d --name cmdop --restart unless-stopped -e CMDOP_RESTARTED_BY_CONTAINER=1 \
+  -v cmdop-home:/home/cmdop ghcr.io/commandoperator/cmdop
+```
+
+`my-container` now shows under **Computers** on your page. [More about the image](reference/machine/README.md): your own image,
+updates, how to remove it.
+
+## A sample application with CMDOP inside
+
+It has a local MCP server with a build report, a Python SDK caller and the CMDOP client.
 
 From this checkout, with Docker Compose running and an existing CMDOP account:
 
@@ -22,8 +35,8 @@ connected to the same contour with command execution permission:
 > Which build ran, and how many tests passed?
 
 The packaged sample returns `demo-build`, three tests passed and zero failed.
-The local report call has been verified in Docker. Hosted sign-in and the
-external agent call are pending end-to-end verification.
+In a hosted Linux arm64 run, the signed-in container returned this report through
+the MCP connector and the SDK examples.
 
 For an offline check, upgrades and the SDK caller, see the
 [reference application guide](reference/report-app/README.md).
