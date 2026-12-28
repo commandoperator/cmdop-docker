@@ -100,7 +100,7 @@ docker volume rm cmdop-home
 ## Build it yourself
 
 The image is built from the [Dockerfile](Dockerfile) here, on GitHub's own amd64 and arm64 machines. Its
-[workflow](../../.github/workflows/image.yml) verifies the [signature](../tests/release.py) of the release list, compares
+[workflow](https://github.com/commandoperator/cmdop-docker/blob/main/.github/workflows/image.yml) verifies the [signature](../tests/release.py) of the release list, compares
 the client with the SHA-256 in it and [tests](../tests/image.sh) the image before it is published.
 
 ```sh
