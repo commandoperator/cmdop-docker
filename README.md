@@ -8,7 +8,8 @@ docker run -it --name cmdop --hostname my-container --restart unless-stopped \
   -e CMDOP_RESTARTED_BY_CONTAINER=1 -v cmdop-home:/home/cmdop ghcr.io/commandoperator/cmdop
 ```
 
-It asks for your email and the code from the letter, then it runs. Ctrl-P and Ctrl-Q give your terminal back.
+It asks for your email and the code from the letter, then it runs. A mistake in the email? Ctrl-C asks for it
+again. Ctrl-P and Ctrl-Q give your terminal back.
 
 `my-container` now shows under **Computers** on your page. [More about the image](reference/machine/README.md): Compose, more
 tools, your own image, updates.

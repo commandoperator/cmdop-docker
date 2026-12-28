@@ -61,6 +61,9 @@ test "$(docker inspect --format '{{.State.Running}}' "$box")" = true
 if docker logs "$box" 2>&1 | grep -F 'waits for a sign-in'; then exit 1; fi
 began=$(date +%s); docker stop -t 20 "$box" > /dev/null; test $(($(date +%s) - began)) -lt 15
 
+# With a terminal a mistake is put right on the spot.
+python3 "$(dirname "$0")/terminal.py" "$image"
+
 # The certificates work: the client asks our server for the newest version.
 docker run --rm "$image" update --check
 echo "image $version $arch $kind: ok"

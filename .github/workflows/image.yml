@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: &paths ['reference/machine/Dockerfile', 'reference/machine/cmdop-start', 'reference/tests/image.sh', 'reference/tests/release.py', '.github/workflows/image.yml']
+    paths: &paths ['reference/machine/Dockerfile', 'reference/machine/cmdop-start', 'reference/tests/image.sh', 'reference/tests/release.py', 'reference/tests/terminal.py', '.github/workflows/image.yml']
   pull_request:
     paths: *paths
 permissions:

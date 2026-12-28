@@ -13,8 +13,12 @@ docker run -it --name cmdop --hostname my-container --restart unless-stopped \
   -e CMDOP_RESTARTED_BY_CONTAINER=1 -v cmdop-home:/home/cmdop ghcr.io/commandoperator/cmdop
 ```
 
-It asks for your email and the code from the letter; a new address makes an account. Then it runs. Ctrl-P and Ctrl-Q give your
+It asks for your email and the code from the letter; a new address makes an account. A mistake in the email? Ctrl-C asks for it
+again. Then it runs. Ctrl-P and Ctrl-Q give your
 terminal back and leave it running.
+
+"The container name is already in use": an earlier start is still there. `docker rm -f cmdop`, then the same command. What is
+signed in stays signed in.
 
 `my-container` now shows under **Computers** on your page. Ask your agent, for example: *On my-container, clone this repository
 and run its tests.*
