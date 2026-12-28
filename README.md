@@ -4,16 +4,14 @@ A container as one more computer in your [CMDOP](https://cmdop.ai) account. Your
 move files in it, under the access you give them. It connects out, so it needs no open port.
 
 ```sh
-# Sign in once: your email and the code from the letter
-docker run --rm -it -v cmdop-home:/home/cmdop ghcr.io/commandoperator/cmdop setup --name my-container
-
-# Start it
-docker run -d --name cmdop --restart unless-stopped -e CMDOP_RESTARTED_BY_CONTAINER=1 \
-  -v cmdop-home:/home/cmdop ghcr.io/commandoperator/cmdop
+docker run -it --name cmdop --hostname my-container --restart unless-stopped \
+  -e CMDOP_RESTARTED_BY_CONTAINER=1 -v cmdop-home:/home/cmdop ghcr.io/commandoperator/cmdop
 ```
 
-`my-container` now shows under **Computers** on your page. [More about the image](reference/machine/README.md): your own image,
-updates, how to remove it.
+It asks for your email and the code from the letter, then it runs. Ctrl-P and Ctrl-Q give your terminal back.
+
+`my-container` now shows under **Computers** on your page. [More about the image](reference/machine/README.md): Compose, more
+tools, your own image, updates.
 
 ## A sample application with CMDOP inside
 

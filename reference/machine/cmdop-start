@@ -1,0 +1,21 @@
+#!/bin/sh
+# The start of the container. With arguments it is the `cmdop` command itself. Without, it signs in when a person is at
+# the terminal, waits for a sign-in when nobody is, and then becomes the client.
+set -eu
+if [ $# -gt 0 ]; then exec cmdop "$@"; fi
+
+signed_in() { cmdop config show 2>/dev/null </dev/null | grep -Eq '^  "server": "[^"]'; }
+
+if ! signed_in && [ -t 0 ]; then
+  if cmdop setup && signed_in; then
+    echo "  In a container Docker is the service: CMDOP starts now. Ctrl-P, then Ctrl-Q leaves it running."
+  fi
+fi
+if ! signed_in; then
+  echo "CMDOP waits for a sign-in. In another terminal: docker exec -it <this container> cmdop setup"
+  trap 'exit 0' TERM INT
+  until signed_in; do sleep 2 & wait $!; done
+  trap - TERM INT
+  echo "Signed in. CMDOP starts."
+fi
+exec cmdop run --no-sessions
