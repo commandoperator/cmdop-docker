@@ -1,10 +1,11 @@
 name: Image
-# Builds, tests and publishes ghcr.io/commandoperator/cmdop. Every day it looks whether a newer stable client is out,
-# and does nothing when `latest` and `slim` hold it. A release that was taken back is followed the same way: the stable
-# client is then an older one, and both names go back to it. A pull request builds and tests, and publishes nothing.
+# Builds, tests and publishes ghcr.io/commandoperator/cmdop. Every three hours it looks whether a newer stable client is
+# out, and does nothing when `latest` and `slim` hold it. GitHub starts a schedule hours late, so once a day is too seldom.
+# A release that was taken back is followed the same way: the stable client is then an older one, and both names go back
+# to it. A pull request builds and tests, and publishes nothing.
 on:
   schedule:
-    - cron: '17 5 * * *'
+    - cron: '17 */3 * * *'
   workflow_dispatch:
   push:
     branches: [main]
