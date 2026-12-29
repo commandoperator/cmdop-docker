@@ -3,6 +3,14 @@
 A container as one more computer in your [CMDOP](https://cmdop.ai) account. Your AI agents and your code run commands and
 move files in it, under the access you give them. It connects out, so it needs no open port.
 
+> **Two images, two jobs**
+>
+> - `ghcr.io/commandoperator/cmdop`, this one: a **computer** in a container, for your agents to work in.
+> - [`ghcr.io/commandoperator/cmdop-server`](https://github.com/commandoperator/cmdop-server): a **server** of your own that computers connect to. It needs a name of yours and
+>   port 443.
+>
+> Not sure? Take this one. CMDOP already runs a server for you.
+
 ```sh
 docker run -it --name cmdop --hostname my-container --restart unless-stopped \
   -e CMDOP_RESTARTED_BY_CONTAINER=1 -v cmdop-home:/home/cmdop ghcr.io/commandoperator/cmdop
