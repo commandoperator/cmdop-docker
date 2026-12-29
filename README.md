@@ -22,6 +22,19 @@ again. Ctrl-P and Ctrl-Q give your terminal back.
 `my-container` now shows under **Computers** on your page. [More about the image](reference/machine/README.md): Compose, more
 tools, your own image, updates.
 
+### With a server of your own
+
+If you run [your own CMDOP server](https://github.com/commandoperator/cmdop-server), do not type your email: it signs in to ours. Start the container without a question and
+give it your server's name:
+
+```sh
+docker run -d --name cmdop --hostname my-container --restart unless-stopped \
+  -e CMDOP_RESTARTED_BY_CONTAINER=1 -v cmdop-home:/home/cmdop ghcr.io/commandoperator/cmdop
+docker exec -it cmdop cmdop setup --server wss://cmdop.example.com/ws/machine
+```
+
+Then let it in on your server's page, under **Computers**.
+
 ## A sample application with CMDOP inside
 
 It has a local MCP server with a build report, a Python SDK caller and the CMDOP client.
